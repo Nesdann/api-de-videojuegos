@@ -196,7 +196,18 @@ def actualizar_juego_usuario(usuario_id: int, juego_id: str):
     Returns:
         Response: JSON del ítem actualizado y 200; 404 si usuario o juego en lista no existe.
     """
-    return jsonify({"error": "No implementado"}), 501
+    lista, existente = _lista_y_existente(usuario_id, juego_id)
+    if lista is None:
+        return jsonify({"error": "Usuario no encontrado"}), 404
+    if existente is None:
+        return jsonify({"error": "Juego no en la lista"}), 404
+
+    for key in ("tengo", "quiero", "jugado", "me_gusta"):
+        if key in request.json:
+            existente[key] = bool(request.json[key])
+    _persist_listas()
+
+    return jsonify(_enriquecer_item(existente)), 200
 
 
 def eliminar_juego_usuario(usuario_id: int, juego_id: str):
@@ -209,4 +220,13 @@ def eliminar_juego_usuario(usuario_id: int, juego_id: str):
     Returns:
         Response: JSON con mensaje de éxito y 200; 404 si usuario o juego en lista no existe.
     """
-    return jsonify({"error": "No implementado"}), 501
+    lista, existente = _lista_y_existente(usuario_id, juego_id)
+    if lista is None:
+        return jsonify({"error": "Usuario no encontrado"}), 404
+    if existente is None:
+        return jsonify({"error": "Juego no en la lista"}), 404
+
+    lista.remove(existente)
+    _persist_listas()
+
+    return jsonify({"message": "Juego eliminado de la lista"}), 200
