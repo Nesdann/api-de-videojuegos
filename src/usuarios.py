@@ -102,7 +102,33 @@ def actualizar_usuario(usuario_id: int):
     Returns:
         Response: JSON del usuario actualizado y 200; 404 si no existe, 400 si body inválido.
     """
-    return jsonify({"error": "No implementado"}), 501
+    #verificar json priemro luego modificar usuarios del arreglo luego persistir usuarios
+    if not request.json:
+        return jsonify({"error": "Datos invalidos: se requiere JSON"}), 400
+    nombre = request.json.get("nombre")
+    i = 0
+    encontrado = False
+    res = None
+
+    while i < len(USUARIOS) and not encontrado:
+        u = USUARIOS[i]
+        if u["id"] == usuario_id:
+            res = u
+            encontrado = True
+        i += 1
+
+    if encontrado:
+        #persistitir el cambio
+        res["nombre"]= nombre
+        _persist_usuarios()
+        return jsonify(res), 200
+        
+    else:
+        #usuario no encontrado
+        return jsonify({"error": "Usuario no encontrado"}), 404
+
+
+    
 
 
 def eliminar_usuario(usuario_id: int):
@@ -114,4 +140,25 @@ def eliminar_usuario(usuario_id: int):
     Returns:
         Response: JSON con mensaje de éxito y 200; 404 si el usuario no existe.
     """
-    return jsonify({"error": "No implementado"}), 501
+    #enoctrar usuario sacarlo de la lista luego persistir lista
+    i = 0
+    encontrado = False
+    res = None
+
+    while i < len(USUARIOS) and not encontrado:
+        u = USUARIOS[i]
+        if u["id"] == usuario_id:
+            res = u
+            encontrado = True
+        i += 1
+
+    if encontrado:
+        #eliminar usuario con indice i-1 de la lista
+        USUARIOS.pop(i-1)
+        _persist_usuarios()
+        #eliminar lista de juegos del usuario
+        LISTAS_JUEGOS.pop(usuario_id)
+        _persist_listas()
+        return jsonify({"message": "Usuario eliminado"}), 200
+    else:
+        return jsonify({"error": "Usuario no encontrado"}), 404
