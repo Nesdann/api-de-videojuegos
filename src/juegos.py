@@ -44,7 +44,9 @@ def _lista_usuario(usuario_id: int):
         Lista de ítems (dict con juego_id, tengo, quiero, jugado, me_gusta, fecha_agregado)
         o None si el usuario no existe.
     """
-    return None
+    if next((u for u in USUARIOS if u["id"] == usuario_id), None) is None:
+        return None
+    return LISTAS_JUEGOS.setdefault(usuario_id, [])
 
 
 def _enriquecer_item(item: dict) -> dict | None:
@@ -86,8 +88,25 @@ def listar_juegos_usuario(usuario_id: int):
     Returns:
         Response: JSON con lista de juegos (cada uno con id, nombre, flags, etc.) y 200;
         404 si el usuario no existe.
+        La lista de juegos puede estar vacía si no hay coincidencias con los filtros.
     """
-    return jsonify({"error": "No implementado"}), 501
+    lista = _lista_usuario(usuario_id)
+    if lista is None:
+        return jsonify({"error": "Usuario no encontrado"}), 404
+    
+    items_enriquecidos = [enriquecido for item in lista if (enriquecido := _enriquecer_item(item)) is not None]
+
+    genero = request.args.get("genero")
+    ordenar = request.args.get("ordenar")
+    orden = request.args.get("orden")
+
+    juegos_filtrados = filtros.filtrar_y_ordenar(
+        items_enriquecidos,
+        genero=genero,
+        ordenar=ordenar,
+        orden=orden
+    )
+    return jsonify({"juegos": juegos_filtrados}), 200   
 
 
 def _validar_body_agregar_juego():
@@ -135,7 +154,34 @@ def agregar_juego_usuario(usuario_id: int):
         Response: JSON del ítem creado (enriquecido) y 201; 400 si falta campo, 404 si usuario
         o juego no existe, 409 si el juego ya está en la lista.
     """
-    return jsonify({"error": "No implementado"}), 501
+    error, data = _validar_body_agregar_juego()
+    if error:
+        return error
+    juego_id, req = data
+
+    lista, existente = _lista_y_existente(usuario_id, juego_id)
+    if lista is None:
+        return jsonify({"error": "Usuario no encontrado"}), 404
+    if juego_id not in CATALOGO_JUEGOS:
+        juego_wikidata = wikidata.obtener_juego(juego_id)
+        if juego_wikidata is None:
+            return jsonify({"error": "Juego no encontrado"}), 404
+        CATALOGO_JUEGOS[juego_id] = juego_wikidata
+    if existente:
+        return jsonify({"error": "Juego ya en la lista"}), 409
+
+    nuevo_item = {
+        "juego_id": juego_id,
+        "tengo": bool(req["tengo"]),
+        "quiero": bool(req["quiero"]),
+        "jugado": bool(req["jugado"]),
+        "me_gusta": bool(req["me_gusta"]),
+        "fecha_agregado": datetime.now(timezone.utc).isoformat(),
+    }
+    lista.append(nuevo_item)
+    _persist_listas()
+
+    return jsonify(_enriquecer_item(nuevo_item)), 201
 
 
 def actualizar_juego_usuario(usuario_id: int, juego_id: str):
