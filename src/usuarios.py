@@ -34,7 +34,8 @@ def listar_usuarios():
         Response: JSON con la lista de usuarios (cada uno con id y nombre).
         Código 200.
     """
-    return jsonify({"error": "No implementado"}), 501
+    #USAR LA VAR GLOBAL USUARIOS PARA DEVOLVER LOS USUARIOS REGISTRADOS
+    return jsonify(USUARIOS), 200
 
 
 def obtener_usuario(usuario_id: int):
@@ -47,7 +48,22 @@ def obtener_usuario(usuario_id: int):
         Response: JSON del usuario (id, nombre) si existe; 200.
         Si no existe: JSON con error y código 404.
     """
-    return jsonify({"error": "No implementado"}), 501
+    #USAR LA VAR GLOBAL USUARIOS PARA BUSCAR EL USUARIO POR ID
+    i = 0
+    encontrado = False
+    res = None
+
+    while i < len(USUARIOS) and not encontrado:
+        u = USUARIOS[i]
+        if u["id"] == usuario_id:
+            res = u
+            encontrado = True
+        i += 1
+
+    if encontrado:
+        return jsonify(res), 200
+    else:
+        return jsonify({"error": "Usuario no encontrado"}), 404
 
 
 def crear_usuario():
