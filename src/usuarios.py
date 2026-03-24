@@ -159,6 +159,6 @@ def eliminar_usuario(usuario_id: int):
         #eliminar lista de juegos del usuario
         LISTAS_JUEGOS.pop(usuario_id)
         _persist_listas()
-        return jsonify({"message": "Usuario eliminado"}), 200
+        return jsonify({"mensaje": "Usuario eliminado"}), 200
     else:
         return jsonify({"error": "Usuario no encontrado"}), 404
