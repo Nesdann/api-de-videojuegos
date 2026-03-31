@@ -99,8 +99,27 @@ def _obtener_labels(qids: list[str]) -> dict[str, str]:
     Returns:
         Dict qid -> valor del label (string).
     """
-    
-    return {}
+    if not qids:
+        return {}
+        
+    response = _request({
+        "action": "wbgetentities",
+        "ids": "|".join(qids),
+        "props": "labels",
+        "languages": "es|en",
+    })
+    if response is None:
+        return {}
+    entities = response.get("entities", {})
+    out: dict[str, str] = {}
+    for qid in qids:
+        labels = entities.get(qid, {}).get("labels", {})
+        out[qid] = (
+            labels.get("es", {}).get("value")
+            or labels.get("en", {}).get("value")
+            or ""
+        )
+    return out
 
 
 def _claim_value_id(claims: dict, prop: str) -> str:
