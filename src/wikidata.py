@@ -101,7 +101,6 @@ def _obtener_labels(qids: list[str]) -> dict[str, str]:
     """
     if not qids:
         return {}
-        
     response = _request({
         "action": "wbgetentities",
         "ids": "|".join(qids),
@@ -203,7 +202,7 @@ def _es_videojuego(ent: dict) -> bool:
     Returns:
         True si es videojuego, False si no.
     """
-    return False
+    return _claim_value_id(ent.get("claims", {}), P_INSTANCE_OF) == VIDEO_GAME_QID
 
 
 def _buscar_ids_wikidata(q: str) -> list[str] | None:
