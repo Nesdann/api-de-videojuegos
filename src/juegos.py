@@ -106,7 +106,7 @@ def listar_juegos_usuario(usuario_id: int):
         ordenar=ordenar,
         orden=orden
     )
-    return jsonify({"juegos": juegos_filtrados}), 200   
+    return jsonify(juegos_filtrados), 200   
 
 
 def _validar_body_agregar_juego():
@@ -201,10 +201,10 @@ def actualizar_juego_usuario(usuario_id: int, juego_id: str):
         return jsonify({"error": "Usuario no encontrado"}), 404
     if existente is None:
         return jsonify({"error": "Juego no en la lista"}), 404
-
-    for key in ("tengo", "quiero", "jugado", "me_gusta"):
-        if key in request.json:
-            existente[key] = bool(request.json[key])
+    if request.json:
+        for key in ("tengo", "quiero", "jugado", "me_gusta"):
+            if key in request.json:
+                existente[key] = bool(request.json[key])
     _persist_listas()
 
     return jsonify(_enriquecer_item(existente)), 200
