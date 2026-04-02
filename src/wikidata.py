@@ -371,9 +371,10 @@ def obtener_juego(juego_id: str) -> dict | None:
         })
         if response is None:
             return None
-        juego = _mapear_entidad(response.get("entities", {}).get(juego_id, {}), {})
-        CATALOGO_JUEGOS[juego_id] = juego
-        return juego
+        entidad = response.get("entities", {}).get(juego_id, {})
+        if not entidad or "missing" in entidad:
+            return None 
+        juego = _mapear_entidad(entidad, {})
 
 
 def _obtener_lista_juegos_para_get() -> tuple[list[dict] | None, tuple | None]:
