@@ -264,7 +264,17 @@ def _entidades_completas_videojuegos(video_game_ids: list[str]) -> dict | None:
     Returns:
         Dict qid -> entidad; None si falla la API; {} si la lista está vacía.
     """
-    return {}
+    if not video_game_ids:
+        return {}
+    response = _request({
+        "action": "wbgetentities",
+        "ids": "|".join(video_game_ids),
+        "props": "labels|descriptions|claims",
+        "languages": "es"
+    })
+    if response is None:
+        return None
+    return response.get("entities", {})
 
 
 def _colectar_ref_qids(entities: dict) -> set:
@@ -350,7 +360,20 @@ def obtener_juego(juego_id: str) -> dict | None:
         Dict del juego (id, nombre, genero, lanzamiento, plataforma, descripcion);
         None si no existe o falla la API.
     """
-    return None
+    if juego_id in CATALOGO_JUEGOS:
+        return CATALOGO_JUEGOS[juego_id]
+    else:
+        response = _request({
+            "action": "wbgetentities",
+            "ids": juego_id,
+            "props": "labels|descriptions|claims",
+            "languages": "es"
+        })
+        if response is None:
+            return None
+        juego = _mapear_entidad(response.get("entities", {}).get(juego_id, {}), {})
+        CATALOGO_JUEGOS[juego_id] = juego
+        return juego
 
 
 def _obtener_lista_juegos_para_get() -> tuple[list[dict] | None, tuple | None]:
@@ -383,7 +406,20 @@ def listar_o_buscar_juegos():
     Returns:
         Response: JSON con lista de juegos y 200; 502 si fuente=wikidata y falla la API.
     """
-    return jsonify([])
+    juegos, error_response = _obtener_lista_juegos_para_get()
+    if error_response:
+        return error_response
+    genero = request.args.get("genero")
+    ordenar = request.args.get("ordenar", "id") # por defecto ordena por id
+    orden = request.args.get("orden", "asc")
+    juegos = filtros.filtrar_y_ordenar(
+        juegos,
+        genero=genero,
+        ordenar=ordenar,
+        orden=orden,
+        ordenes_validos=filtros.ORDEN_VALIDOS_CATALOGO
+    )
+    return jsonify(juegos), 200
 
 
 def obtener_juego_endpoint(juego_id: str):
@@ -395,4 +431,7 @@ def obtener_juego_endpoint(juego_id: str):
     Returns:
         Response: JSON del juego y 200; 404 si no encontrado o falla la API.
     """
-    return jsonify({"error": "No implementado"}), 501
+    juego = obtener_juego(juego_id)
+    if juego is None:
+        return jsonify({"error": "Juego no encontrado"}), 404
+    return jsonify(juego), 200
