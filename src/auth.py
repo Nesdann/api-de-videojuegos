@@ -15,6 +15,8 @@ import os
 from uuid import uuid4
 
 from flask import jsonify
+from werkzeug.security import generate_password_hash, check_password_hash
+from datetime import datetime, timedelta
 
 from . import auth_common
 from .store import guardar_credenciales, actualizar_token
@@ -54,8 +56,7 @@ def registrar_usuario_auth():
 
     usuario = auth_common.crear_usuario_basico(nombre)
 
-    # INSEGURO: password_hash == password en texto plano.
-    password_hash = password
+    password_hash = generate_password_hash(password)
     guardar_credenciales(usuario["id"], username, password_hash)
 
     return jsonify(usuario), 201
@@ -79,13 +80,12 @@ def login():
         return error
     assert cred is not None
 
-    # INSEGURO: compara texto plano.
-    if cred["password_hash"] != password:
+    if not check_password_hash(cred["password_hash"], password):
         return jsonify({"error": "Credenciales inválidas"}), 401
 
     token = uuid4().hex
-    # INCOMPLETO: no se setea expiración real; queda NULL.
-    actualizar_token(cred["usuario_id"], token, None)
+    token_expira_en = datetime.now() + timedelta(minutes=_token_ttl_minutes())
+    actualizar_token(cred["usuario_id"], token, token_expira_en)
 
     return jsonify({"token": token})
 
@@ -102,7 +102,10 @@ def obtener_usuario_actual() -> int | None:
     data = auth_common.obtener_datos_token(token)
     if data is None:
         return None
-
+    
+    expiracion = data.get("token_expira_en")
+    if expiracion is not None and datetime.fromisoformat(expiracion) < datetime.now():
+        return None
     usuario_id = data.get("usuario_id")
     return int(usuario_id) if usuario_id is not None else None
 
