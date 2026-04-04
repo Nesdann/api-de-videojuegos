@@ -16,7 +16,7 @@ from uuid import uuid4
 
 from flask import jsonify
 from werkzeug.security import generate_password_hash, check_password_hash
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 from . import auth_common
 from .store import guardar_credenciales, actualizar_token
@@ -84,8 +84,8 @@ def login():
         return jsonify({"error": "Credenciales inválidas"}), 401
 
     token = uuid4().hex
-    token_expira_en = datetime.now() + timedelta(minutes=_token_ttl_minutes())
-    actualizar_token(cred["usuario_id"], token, token_expira_en)
+    token_expira_en = datetime.now(timezone.utc) + timedelta(minutes=_token_ttl_minutes())
+    actualizar_token(cred["usuario_id"], token, token_expira_en.isoformat())
 
     return jsonify({"token": token})
 
@@ -104,8 +104,11 @@ def obtener_usuario_actual() -> int | None:
         return None
     
     expiracion = data.get("token_expira_en")
-    if expiracion is not None and datetime.fromisoformat(expiracion) < datetime.now():
-        return None
+    if expiracion is not None:
+        if expiracion.endswith('Z'):
+            expiracion = expiracion[:-1] + '+00:00'
+        if datetime.fromisoformat(expiracion) < datetime.now(timezone.utc):
+            return None
     usuario_id = data.get("usuario_id")
     return int(usuario_id) if usuario_id is not None else None
 

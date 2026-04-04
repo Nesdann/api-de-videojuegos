@@ -88,4 +88,17 @@ def sugerir_juego(usuario_id: int):
         Response: JSON con id, nombre, descripcion, genero, lanzamiento, plataforma y 200;
         404 si el usuario no existe o no hay juegos que cumplan el criterio.
     """
-    return jsonify({"error": "No implementado"}), 501
+    genero = request.args.get("genero")
+    candidatos = _candidatos_sugerencia(usuario_id, genero)
+    if candidatos is None or len(candidatos) == 0:
+        return jsonify({"error": "No se encontraron juegos para sugerir o no existe el usuario"}), 404
+    juego_id = random.choice(candidatos)["juego_id"]
+    juego = CATALOGO_JUEGOS.get(juego_id, {})
+    return jsonify({
+        "id": juego_id,
+        "nombre": juego.get("nombre"),
+        "descripcion": juego.get("descripcion"),
+        "genero": juego.get("genero"),
+        "lanzamiento": juego.get("lanzamiento"),
+        "plataforma": juego.get("plataforma")
+    }), 200
