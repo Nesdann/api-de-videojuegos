@@ -68,7 +68,7 @@ def _request(params: dict) -> dict | None:
         )
         response.raise_for_status()
         return response.json()
-    except (requests.RequestException, ValueError):
+    except (requests.RequestException):
         return None
 
 
@@ -246,7 +246,7 @@ def _filtrar_ids_videojuegos(ids: list[str]) -> list[str] | None:
         "props": "claims",
     })
     if response is None:
-        return None
+        return None, (jsonify({"error": "Error al consultar Wikidata"}), 404)
     entities = response.get("entities", {})
     out = []
     for qid in ids:
@@ -374,7 +374,7 @@ def obtener_juego(juego_id: str) -> dict | None:
         entidad = response.get("entities", {}).get(juego_id, {})
         if not entidad or "missing" in entidad:
             return None 
-        if not _es_videojuego(entidad):   # ← agregar esta línea
+        if not _es_videojuego(entidad):   
            return None
         juego = _mapear_entidad(entidad, {})
         CATALOGO_JUEGOS[juego_id] = juego
@@ -394,14 +394,14 @@ def _obtener_lista_juegos_para_get() -> tuple[list[dict] | None, tuple | None]:
     q = request.args.get("q", "").strip()
     fuente = request.args.get("fuente", "local").strip().lower()
     if not q:
-        return list(CATALOGO_JUEGOS.values()), None
+        return list(CATALOGO_JUEGOS.values()), None (jsonify({"error": "Error al consultar Wikidata"}), 502)
     if fuente == "wikidata":
         resultados = buscar(q)
         if resultados is None:
-            return None, (jsonify({"error": "Error al consultar Wikidata"}), 502)
-        return list(resultados or []), None
+            return None, (jsonify({"error": "Error al consultar Wikidata"}), 502) 
+        return list(resultados or []), None (jsonify({"error": "Error al consultar Wikidata"}), 502)
     q_lower = q.lower()
-    return [j for j in CATALOGO_JUEGOS.values() if q_lower in (j.get("nombre") or "").lower()], None
+    return [j for j in CATALOGO_JUEGOS.values() if q_lower in (j.get("nombre") or "").lower()], None (jsonify({"error": "Error al consultar Wikidata"}), 502)
 
 
 def listar_o_buscar_juegos():
@@ -414,7 +414,7 @@ def listar_o_buscar_juegos():
     """
     juegos, error_response = _obtener_lista_juegos_para_get()
     if error_response:
-        return error_response
+        return jsonify({"error": "Error al consultar Wikidata"}), 502
     genero = request.args.get("genero")
     ordenar = request.args.get("ordenar", "id") # por defecto ordena por id
     orden = request.args.get("orden", "asc")
