@@ -246,7 +246,7 @@ def _filtrar_ids_videojuegos(ids: list[str]) -> list[str] | None:
         "props": "claims",
     })
     if response is None:
-        return None, (jsonify({"error": "Error al consultar Wikidata"}), 404)
+        return None
     entities = response.get("entities", {})
     out = []
     for qid in ids:
@@ -340,6 +340,8 @@ def buscar(q: str) -> list[dict] | None:
     if not ids:
         return []
     ids_videojuegos = _filtrar_ids_videojuegos(ids)
+    if ids_videojuegos is None:
+        return None
     if not ids_videojuegos:
         return []
     entidades = _entidades_completas_videojuegos(ids_videojuegos)
@@ -394,14 +396,16 @@ def _obtener_lista_juegos_para_get() -> tuple[list[dict] | None, tuple | None]:
     q = request.args.get("q", "").strip()
     fuente = request.args.get("fuente", "local").strip().lower()
     if not q:
-        return list(CATALOGO_JUEGOS.values()), None (jsonify({"error": "Error al consultar Wikidata"}), 502)
+        return list(CATALOGO_JUEGOS.values()), None
     if fuente == "wikidata":
         resultados = buscar(q)
         if resultados is None:
-            return None, (jsonify({"error": "Error al consultar Wikidata"}), 502) 
-        return list(resultados or []), None (jsonify({"error": "Error al consultar Wikidata"}), 502)
+            return None, (jsonify({"error": "Error al consultar Wikidata"}), 502)
+        return list(resultados or []), None
     q_lower = q.lower()
-    return [j for j in CATALOGO_JUEGOS.values() if q_lower in (j.get("nombre") or "").lower()], None (jsonify({"error": "Error al consultar Wikidata"}), 502)
+    return [
+        j for j in CATALOGO_JUEGOS.values() if q_lower in (j.get("nombre") or "").lower()
+    ], None
 
 
 def listar_o_buscar_juegos():
