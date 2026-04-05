@@ -143,12 +143,9 @@ def eliminar_usuario(usuario_id: int):
     #enoctrar usuario sacarlo de la lista luego persistir lista
     i = 0
     encontrado = False
-    res = None
-
     while i < len(USUARIOS) and not encontrado:
         u = USUARIOS[i]
         if u["id"] == usuario_id:
-            res = u
             encontrado = True
         i += 1
 
