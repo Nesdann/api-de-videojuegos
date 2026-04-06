@@ -50,9 +50,70 @@ Si no usás make: `PYTHONPATH=. python3 -m src.app`.
 
 Los tests en **test_metrics.py** comprueban estilo (ruff) y complejidad ciclomática; si fallan, corregir el código en **src/** (refactorizar funciones demasiado largas o con muchas ramas).
 
+##Descripción de módulos
+1. usuarios.py: manejo de usuarios.
+2. juegos.py: lógica del catálogo y búsquedas.
+3. auth.py: autenticación, login, tokens y seguridad.
+4. wikidata.py: integración con Wikidata.
+5. store.py: almacenamiento de datos.
+6. tests/: tests automáticos.
+
+##Metodología de trabajo
+
+El trabajo se dividió por módulos:
+
+Daniel Alejandro Rojas: usuarios.py, tests privados y correcciones.
+Nicolás Frattini: juegos.py y auth.py, tests privados.
+Máximo Barrionuevo Mazurkievich y Santino Maldonado: wikidata.py, corrección de bugs y tests.
+
+Todos participaron en:
+
+debugging
+revisión de código
+validación mediante tests
+
+link del video presentando nuestro trabajo
+https://www.youtube.com/watch?v=3IEFSECUz6s&feature=youtu.be
 ## Glosario
 
-Deben completar en el README (o en un archivo referenciado desde él) un **glosario** con definiciones de los conceptos del laboratorio. Incluir al menos: API REST, endpoint, recurso, idempotencia, contrato de API, cobertura de tests, complejidad ciclomática, linters, Docker, health check, timeout, variables de entorno, y los que se mencionan en el enunciado (por ejemplo en "Antes de empezar: conceptos de red"). Agregar además otros términos que les parezcan relevantes para el proyecto.
+API REST:  es un estilo de arquitectura de software que define un conjunto de reglas para que dos aplicaciones puedan comunicarse entre sí a través de Internet utilizando el protocolo HTTP
+Endpoint: ruta de acceso a un recurso.
+Recurso: entidad manipulada (ej: usuario).
+Idempotencia: repetir una operación no cambia el resultado.
+Contrato de API: especificación de endpoints, inputs y outputs.
+Cobertura de tests: porcentaje del código testeado.
+Complejidad ciclomática: cantidad de caminos posibles en el código.
+Linter: herramienta de análisis de código.
+Docker: ejecución en contenedores aislados.
+Health check: endpoint para verificar estado.
+Timeout: límite de tiempo de ejecución.
+Variables de entorno: configuración externa al código.
+
+##Preguntas conceptuales
+API REST: sistema que expone recursos mediante HTTP.
+Contrato de API: define cómo interactuar con la API.
+Tests: aseguran correcto funcionamiento y evitan regresiones.
+Cobertura: mide qué tanto del código está testeado.
+Complejidad ciclomática: mide complejidad del flujo.
+Linter: mejora calidad y consistencia del código.
+Docker: permite reproducibilidad del entorno.
+Debugging: se realizó mediante logs, tests y análisis del flujo.
+
+##Decisiones de diseño
+
+usuarios.py(Daniel):
+
+Se optó por recorrer la lista de usuarios utilizando un `while` en lugar de un `for`. La decisión se basó evitar múltiples puntos de retorno dentro de una misma función. Aunque este enfoque puede resultar menos legible.
+
+El principal desafío fue comprender el código base del proyecto, especialmente el flujo general de la aplicación y la interacción entre módulos.
+
+Para superar esto, se utilizó inteligencia artificial como herramienta de apoyo para:
+- entender el flujo principal del sistema
+- interpretar funciones existentes y las de mis companeros
+- aclarar conceptos
+- generar tests
+
+El uso de IA se limitó a asistencia conceptual y explicación, validando manualmente cada decisión antes de incorporarla al código.
 
 ## Enunciado
 
