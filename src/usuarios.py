@@ -78,6 +78,11 @@ def crear_usuario():
     """
     if not request.json or "nombre" not in request.json:
         return jsonify({"error": "Datos inválidos: se requiere nombre"}), 400
+    
+    #verificar que el campo nombre sea string
+    if not isinstance(request.json["nombre"], str):
+        return jsonify({"error": "Datos inválidos: nombre debe ser una cadena"}), 400
+    
     nombre = request.json["nombre"]
     usuario = {
         "id": next_usuario_id(),
@@ -105,6 +110,13 @@ def actualizar_usuario(usuario_id: int):
     #verificar json priemro luego modificar usuarios del arreglo luego persistir usuarios
     if not request.json:
         return jsonify({"error": "Datos invalidos: se requiere JSON"}), 400
+    #verificar que le campo nombre exista en el json
+    if "nombre" not in request.json:
+        return jsonify({"error": "Datos inválidos: se requiere nombre"}), 400
+
+    #verificar que el campo nombre sea string si esta presente
+    if not isinstance(request.json["nombre"], str):
+        return jsonify({"error": "Datos inválidos: nombre debe ser una cadena"}), 400
     nombre = request.json.get("nombre")
     i = 0
     encontrado = False
