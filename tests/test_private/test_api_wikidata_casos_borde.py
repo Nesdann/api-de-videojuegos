@@ -1,5 +1,4 @@
 """Tests privados: casos borde de la API Wikidata (GET /juegos, GET /juegos/<id>)."""
-" claramente utilice IA para hacer los tests "
 
 
 from unittest.mock import patch

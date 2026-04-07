@@ -101,19 +101,21 @@ Debugging: se realizó mediante logs, tests y análisis del flujo.
 
 ##Decisiones de diseño
 
-usuarios.py(Daniel):
+**usuarios.py(Daniel)**
 
 Se optó por recorrer la lista de usuarios utilizando un `while` en lugar de un `for`. La decisión se basó evitar múltiples puntos de retorno dentro de una misma función. Aunque este enfoque puede resultar menos legible.
 
 El principal desafío fue comprender el código base del proyecto, especialmente el flujo general de la aplicación y la interacción entre módulos.
 
-Para superar esto, se utilizó inteligencia artificial como herramienta de apoyo para:
-- entender el flujo principal del sistema
-- interpretar funciones existentes y las de mis companeros
-- aclarar conceptos
-- generar tests
 
-El uso de IA se limitó a asistencia conceptual y explicación, validando manualmente cada decisión antes de incorporarla al código.
+
+**wikidata.py (Máximo y Santino)**
+
+En este módulo se decidió utilizar iteraciones explícitas (`for`) para recorrer y procesar los datos provenientes de Wikidata, ya que la estructura de las respuestas (especialmente en `labels` y `claims`) requiere acceder a múltiples niveles anidados y manejar posibles ausencias de información.
+
+Se optó ante datos incompletos o faltantes, devolver cadenas vacías (`""`) en caso de no encontrar ciertos atributos (como labels, descripciones, género o plataforma). Esto permite mantener un formato de salida consistente y evita errores en etapas posteriores del sistema.
+
+Uno de los principales desafíos fue la comprensión de la estructura de datos de Wikidata y el manejo de casos en los que la API devuelve información incompleta, inconsistente o directamente ausente. Para abordarlo, se implementaron validaciones y accesos seguros a los campos (`get` encadenados), priorizando la robustez del sistema frente a posibles fallos externos.
 
 ## Enunciado
 
@@ -192,3 +194,11 @@ expiracion = data.get("token_expira_en")
             return None
 ```
 En esta nueva implementación distinguimos la zona horaria con **timezone.utc** y preveemos errores actualizando el token con el tiempo en isoformat. Luego en la parte de "obtener_usuario_actual" la expiración chequea: **if expiracion.endswith('Z')** esto es porque 'Z' es UTC entonces luego lo reescribe, luego se compara la expiración usando timezone.utc.
+
+Para superar esto, se utilizó inteligencia artificial como herramienta de apoyo para:
+- entender el flujo principal del sistema
+- interpretar funciones existentes y las de mis companeros
+- aclarar conceptos
+- generar tests
+
+El uso de IA se limitó a asistencia conceptual y explicación, validando manualmente cada decisión antes de incorporarla al código.
