@@ -117,6 +117,14 @@ Se optó ante datos incompletos o faltantes, devolver cadenas vacías (`""`) en 
 
 Uno de los principales desafíos fue la comprensión de la estructura de datos de Wikidata y el manejo de casos en los que la API devuelve información incompleta, inconsistente o directamente ausente. Para abordarlo, se implementaron validaciones y accesos seguros a los campos (`get` encadenados), priorizando la robustez del sistema frente a posibles fallos externos.
 
+
+
+**juegos.py (Nicolás)**
+
+Para esta parte del proyecto decidimos apoyarnos bastante en los helpers que ya venian con el kickstart ya que resultaron muy útiles para la implementación, como fue el caso de _enriquecer_item para poblar los juegos con los datos que venian del catálogo y también _validar_body_agregar_juego() pero sobre todo _lista_y_existente fue un helper que se necesitaba bastante a la hora de implementar, ya que en la gran mayoria de casos necesitabamos acceder a los datos de juegos sobre un usuario.
+En actualizar_juego_usuario por ejemplo tuvimos algunas complicaciones porque al principio la hicimos de una forma que actualizaba los datos indiscriminadamente aunque no llegase nada nuevo, entonces lo modificamos un poco para preguntar cuales eran los flags que realmente estaban cambiando y recien ahí actualizar cada uno.
+Para los test de casos borde decidimos "hardcodear" algunos datos simples para poder realizar los test sin necesidad de recurrir a algunas librerias más que **pytest**. 
+
 ## Enunciado
 
 Ver **enunciado.md** en esta carpeta para las fases del laboratorio y entregables. La **Parte 1** del enunciado (ejercicios con curl sobre Wikidata) se hace antes o en paralelo; a partir de la **Parte 2** usás este proyecto (configuración, Swagger, implementación).
